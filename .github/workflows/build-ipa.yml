@@ -1,0 +1,97 @@
+name: Build YouDash IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-youdash
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Compile YouDash
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify Xcode and SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+
+      - name: Download base IPA
+        env:
+          IPA_URL: ${{ secrets.IPA_URL }}
+        run: |
+          if [ -z "$IPA_URL" ]; then
+            echo "::error::IPA_URL secret is missing."
+            exit 1
+          fi
+
+          curl --fail --location --retry 3 \
+            "$IPA_URL" \
+            --output YouMod.ipa
+
+          unzip -tq YouMod.ipa
+
+      - name: Generate random bundle identifier
+        run: |
+          RANDOM_ID=$(openssl rand -hex 8)
+          BUNDLE_ID="com.youdash.${RANDOM_ID}"
+
+          echo "BUNDLE_ID=$BUNDLE_ID" >> "$GITHUB_ENV"
+          echo "Generated Bundle ID: $BUNDLE_ID"
+
+      - name: Compile and package IPA
+        run: |
+          python scripts/build_carplay.py \
+            --ipa YouMod.ipa \
+            --unsigned \
+            --bundle-id "$BUNDLE_ID"
+
+      - name: Prepare output
+        run: |
+          mkdir -p output
+
+          mv dist/*-unsigned.ipa output/YouDash.ipa
+          cp dist/build-manifest.json output/
+
+      - name: Verify compiled IPA
+        run: |
+          unzip -tq output/YouDash.ipa
+          shasum -a 256 output/YouDash.ipa
+
+      - name: Upload compiled IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: YouDash-${{ github.run_number }}
+          path: output/
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Build summary
+        run: |
+          echo "## YouDash Build Complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Bundle ID: $BUNDLE_ID" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Build: $GITHUB_RUN_NUMBER" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Signing: Unsigned" >> "$GITHUB_STEP_SUMMARY"
