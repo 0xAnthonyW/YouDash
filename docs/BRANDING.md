@@ -4,7 +4,7 @@
 - **Descriptor:** Native YouTube for Apple CarPlay.
 - **Canonical repository:** https://github.com/sa4hnd/YouDash
 - **Short description:** Native YouTube on Apple CarPlay, with YouMod ad blocking and responsive layouts.
-- **Mark:** `assets/youdash-mark.svg`, an original dashboard/play symbol. Preserve its square proportions.
+- **Mark:** `assets/youdash-mark.svg`, a red D with speed lines and a white play button. Preserve its square proportions.
 - **Palette:** near-black `#0f0f0f`, white `#ffffff`, accent red `#ff0033`.
 
 Keep “YouTube” and “Apple CarPlay” prominent in page titles, introductions, repository topics, and screenshot descriptions so readers can identify the project. Keep technical names such as `YouTubeCarPlay.dylib`, existing runtime classes, bundle IDs, and old release asset filenames compatible.

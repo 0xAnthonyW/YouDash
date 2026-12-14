@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/youdash-mark.svg" width="88" height="88" alt="YouDash logo">
+<img src="assets/youdash-mark.svg" width="108" height="108" alt="YouDash logo">
 
 # YouDash
 
@@ -18,6 +18,9 @@ The familiar YouTube app, adapted for your car's screen—with a responsive feed
 [**Demo**](#demo) · [**Can I install it?**](#can-i-install-it) · [**Build guide**](docs/BUILD.md) · [**How it works**](#how-it-works) · [**Report an issue**](https://github.com/sa4hnd/YouDash/issues)
 
 </div>
+
+> [!WARNING]
+> **YouDash does not work on iOS 27.2.** CarPlay can show a grey screen or get stuck waiting for a display window. There is no verified workaround. The demo setup used **iOS 27.0.1** with Apple’s CarPlay Simulator. [See compatibility reports and diagnostics](docs/COMPATIBILITY.md).
 
 ## Demo
 
@@ -51,21 +54,22 @@ YouDash, formerly **YouTube Car**, brings the native YouTube app to a CarPlay di
 
 ## Can I install it?
 
-**This is currently a project for people comfortable with iOS app signing, or with help from a developer. There is no one-tap installation or ready-to-install IPA here.**
+**This is a developer project.** You need an authorized CarPlay video provisioning profile and your own compatible, decrypted YouTube + YouMod IPA. The release kit provides the integration module and source. It contains no installable app.
+
+A free Personal Team profile without the CarPlay video capability cannot run this integration on the car display. A sideloader cannot grant that capability. Check both prerequisites before spending time on a build.
 
 You need:
 
 | Requirement | In plain language |
 | --- | --- |
-| Compatible iPhone software | Intended range: **iOS 26.4–27.2**, experimental. The demonstrated device ran **iOS 27.0.1**; every version in the range has not been verified. |
+| Compatible iPhone software | **iOS 27.0.1** was demonstrated with CarPlay Simulator. **iOS 27.2 is unsupported.** Other versions remain experimental. |
+| Compatible display | YouDash needs a window where it can draw the native interface. Audio, an app icon, or video playback support alone cannot confirm this. |
 | Compatible YouTube + YouMod app | Baseline: **YouTube 21.42.4 + YouMod 2.0.0**. Supply your own compatible decrypted IPA that you are authorized to modify. |
 | CarPlay video capability | Your signing profile must authorize **`com.apple.developer.carplay-video`**. Ordinary sideloading alone does not supply this permission. |
 | A Mac for building | Xcode, an iPhoneOS SDK, and Python 3.9 or later. |
 | Your own signing setup | A matching App ID, certificate, provisioning profile, and registered iPhone. |
 
-**New to this?** Start with the [step-by-step build and installation guide](docs/BUILD.md). The [release build kit](https://github.com/sa4hnd/YouDash/releases) contains source and a compiled integration module—not the complete YouTube app. A developer can help you package and sign it using your own authorized input and capabilities.
-
-**Already developing iOS apps?** Use the quick start below.
+If you have these prerequisites, follow the [build and installation guide](docs/BUILD.md) or use the quick start below.
 
 ## Build YouDash
 

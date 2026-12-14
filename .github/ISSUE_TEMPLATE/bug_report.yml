@@ -9,6 +9,7 @@ body:
     id: actual
     attributes:
       label: Actual YouTube version
+      description: "Use the YouTube version (for example 21.42.4), separate from YouMod (2.0.0)."
     validations:
       required: true
   - type: input
@@ -18,7 +19,22 @@ body:
   - type: input
     id: environment
     attributes:
-      label: iOS version and display dimensions
+      label: iOS version and display setup
+      description: "Include iOS version, vehicle model/year and wired or wireless connection, or simulator profile. Include dimensions if known."
+    validations:
+      required: true
+  - type: dropdown
+    id: display
+    attributes:
+      label: What appears on the CarPlay display?
+      options:
+        - No YouDash icon
+        - Icon opens a blank or grey screen
+        - Waiting for a window or interface unavailable
+        - YouDash opens but video fails
+        - Other
+    validations:
+      required: true
   - type: textarea
     id: steps
     attributes:
