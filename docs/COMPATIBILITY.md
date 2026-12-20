@@ -1,8 +1,16 @@
 # Compatibility and known limits
 
-## Intended OS range
+## iOS compatibility
 
-The intended / reported compatibility range is **iOS 26.4–27.2**. This is experimental, not a claim that every release in the range has been tested. Versions below 26.4 and above 27.2 are outside this stated range. The observed device baseline below is the narrower evidence available.
+**YouDash does not work on iOS 27.2.** There is no verified workaround. The earlier 26.4–27.2 range overstated compatibility. These observations apply to specific setups.
+
+| iOS | What we know |
+| --- | --- |
+| 26.6 | One user [reported success](https://github.com/sa4hnd/YouDash/issues/3) before switching to 27.2. |
+| 26.7 | [Audio without an icon or window](https://github.com/sa4hnd/YouDash/issues/9). Signing and vehicle support are unverified. |
+| 27.0.1 | Demonstrated with an iPhone and Apple’s standalone CarPlay Simulator. |
+| 27.2 | Unsupported. Reports include [a template without a window](https://github.com/sa4hnd/YouDash/issues/3) and [a grey screen with no scene on 27.2 RC](https://github.com/sa4hnd/YouDash/issues/7). |
+| 27.3 beta | [A template appeared without a window](https://github.com/sa4hnd/YouDash/issues/3) on the Standard Video Playback preset. No verified fix. |
 
 ## Demonstrated baseline
 
@@ -22,15 +30,20 @@ The source targets iOS 17.0. A compilation target is not a promise that every ta
 | Optional tweaks | Removed by default to reduce conflicts |
 | Installation | Appropriate personal signing and capabilities required |
 
-## CarPlay Simulator profiles and iOS 27.3 beta
+## Diagnosing a missing display
 
 The development setup used an iPhone running **iOS 27.0.1**, **Xcode 27.2**, and Apple's standalone **CarPlay Simulator**, including duplicated/custom display configurations. The exact standalone simulator build number was not recorded.
 
-**iOS 27.3 beta is unverified and outside the stated intended range.** Issue [#3](https://github.com/sa4hnd/YouDash/issues/3) reports a template scene connecting without a drawable window on that version. This is not yet a confirmed OS regression.
+While parked, open YouDash on the car display. Check the app’s `Documents/YouTubeCarPlay.log` for the last step that succeeded.
 
-For that report, the maintainer recommends trying a standard simulator configuration without video playback enabled, or duplicating `Standard Video Playback` and connecting through the duplicate instead of the built-in preset. These are troubleshooting suggestions, not a verified fix on iOS 27.3.
+- **Audio only, no icon.** Check that the final app signature and embedded profile both authorize `com.apple.developer.carplay-video`. Confirm the vehicle supports video playback while parked. Ordinary CarPlay audio can work independently.
+- **Icon, then a grey screen.** If the log shows the integration loaded but no CarPlay `Route scene`, `Template connected` or `Window connected` lines, the app has no observed CarPlay scene to update. This is the case reported on a wired 2019 Mercedes GLA in #7. The cause remains unconfirmed.
+- **“CarPlay interface unavailable” or the older “Waiting for a CarPlay window.”** A `Template connected: window=none` line without a later `Window connected` means the app received only a template. Opening the phone app cannot force a window. Current source updates the status if a window arrives or disappears.
+- **Window connected, then blank video.** Include the next few redacted handoff or playback messages. This is a separate failure after window delivery.
 
-`Template connected: window=none` without a subsequent `Window connected` entry means the integration has received no drawable car window. A Home-screen icon or Now Playing controls do not establish that the OS has delivered a window capable of hosting the native interface. The integration cannot create entitlement authorization or head-unit support by itself.
+Apple documents the [template callback that supplies a CPWindow](https://developer.apple.com/documentation/carplay/cptemplateapplicationscenedelegate) for navigation apps. YouDash is a video integration. Its native interface needs a drawable window, which a video entitlement or template alone does not guarantee. The project has no supported navigation-entitlement mode.
+
+For simulator comparisons, record the exact profile and whether it was duplicated or customized. Switching presets has not been verified as a workaround.
 
 ## Playback error 14
 

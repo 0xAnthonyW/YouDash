@@ -1,5 +1,8 @@
 # Build YouDash for CarPlay
 
+> [!WARNING]
+> **iOS 27.2 is unsupported.** Read the [display requirements](COMPATIBILITY.md) before building.
+
 ## Prerequisites
 
 - macOS with Xcode selected (`xcode-select -p`), an iPhoneOS SDK, and command-line tools.
@@ -14,7 +17,11 @@ python3 -m pip install -r requirements-build.txt
 python3 scripts/build_carplay.py --compile-only
 ```
 
-The last command produces `build/YouTubeCarPlay.dylib`. It compiles the module without changing or installing an app.
+The repository provides no extraction or decryption workflow for App Store downloads. A macOS CI runner can compile the module with Xcode, but you still need the authorized input and signing setup. Windows alone cannot run this build script.
+
+For capability requests, see [Apple’s CarPlay developer page](https://developer.apple.com/carplay/). Verify that the issued profile for your app ID includes `com.apple.developer.carplay-video` before signing. The signed build rejects profiles without it.
+
+The compile-only command produces `build/YouTubeCarPlay.dylib`. It compiles the module without changing or installing an app.
 
 ## Produce an unsigned IPA
 
@@ -84,6 +91,7 @@ These are not required for an end user to install. The native harnesses require 
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 tests/run_native_surface.py YOUR_SIMULATOR_UDID --fallback-only
 python3 tests/run_native_surface.py YOUR_SIMULATOR_UDID
 python3 tests/run_watch_layout.py YOUR_SIMULATOR_UDID
 ```

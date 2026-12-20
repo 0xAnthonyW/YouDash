@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Mark iOS 27.2 unsupported and distinguish missing scenes from missing windows. Refresh the CarPlay status when a window arrives or disappears. Thanks to [dbzx6r for the fallback and regression harness](https://github.com/sa4hnd/YouDash/pull/5). Playback on 27.2 remains unresolved.
+- Select the iPhoneOS SDK explicitly for both compilers, including builds launched with a macOS SDKROOT.
+- Refresh the YouDash README logo.
+
 - Rename the project to YouDash, with the descriptor “Native YouTube for Apple CarPlay.” Update canonical repository links, README branding, future app display names, and release-kit branding; retain existing runtime identifiers and historical asset filenames.
 
 - YouMod settings: add Sehind Hemzani attribution with a GitHub profile link and the actual YouTube version (with the reported compatibility version distinguished), above the original YouMod version row.

@@ -161,11 +161,11 @@ def build_dylib(destination):
         objects = []
         for source in ("YCPNative", "YCPHooks", "YCPWatchLayout", "YCPResponsiveLayout", "YCPBrowseLayout", "YCPHeaderLayout"):
             obj = Path(temp) / (source + ".o")
-            run("xcrun", "clang", "-target", "arm64-apple-ios17.0", "-isysroot", sdk,
+            run("xcrun", "--sdk", "iphoneos", "clang", "-target", "arm64-apple-ios17.0", "-isysroot", sdk,
                 "-fobjc-arc", "-g0", "-ffile-prefix-map=" + str(ROOT) + "=.", "-fdebug-prefix-map=" + str(ROOT) + "=.", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter",
                 "-c", ROOT / ("CarPlay/" + source + ".m"), "-o", obj)
             objects.append(obj)
-        run("xcrun", "swiftc", "-emit-library", "-target", "arm64-apple-ios17.0", "-sdk", sdk,
+        run("xcrun", "--sdk", "iphoneos", "swiftc", "-emit-library", "-target", "arm64-apple-ios17.0", "-sdk", sdk,
             "-file-prefix-map", str(ROOT) + "=.", "-debug-prefix-map", str(ROOT) + "=.",
             "-module-name", "YouTubeCarPlay", ROOT / "CarPlay/YCPKeyboard.swift", *objects,
             "-framework", "UIKit", "-framework", "CarPlay", "-framework", "Foundation",
